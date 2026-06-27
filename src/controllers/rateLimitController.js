@@ -1,4 +1,17 @@
-const { checkRateLimit } = require("../services/tokenBucketService");
+const {
+    checkRateLimit,
+    getBucketStatus
+  } = require("../services/tokenBucketService");
+
+  function handleBucketStatus(req, res) {
+    const status = getBucketStatus();
+  
+    return res.status(200).json({
+      message: "Current bucket status",
+      ...status
+    });
+  }
+
 
 function handleRateLimitCheck(req, res) {
   const result = checkRateLimit();
@@ -23,5 +36,6 @@ function handleRateLimitCheck(req, res) {
 }
 
 module.exports = {
-  handleRateLimitCheck
-};
+    handleRateLimitCheck,
+    handleBucketStatus
+  };

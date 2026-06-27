@@ -36,7 +36,17 @@ function checkRateLimit() {
     capacity: bucket.capacity
   };
 }
+function getBucketStatus() {
+    refillBucket();
+  
+    return {
+      capacity: bucket.capacity,
+      refillRate: bucket.refillRate,
+      tokensLeft: bucket.tokens
+    };
+  }
 
 module.exports = {
-  checkRateLimit
+  checkRateLimit,
+  getBucketStatus
 };

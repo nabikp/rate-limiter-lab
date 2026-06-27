@@ -18,6 +18,10 @@ function handleRateLimitCheck(req, res) {
 
   res.setHeader("X-RateLimit-Limit", result.capacity);
   res.setHeader("X-RateLimit-Remaining", Math.floor(result.tokensLeft));
+  res.setHeader(
+    "X-RateLimit-Reset",
+    Math.floor(Date.now() / 1000) + result.retryAfter
+  );
 
   if (result.allowed) {
     return res.status(200).json({
@@ -27,6 +31,8 @@ function handleRateLimitCheck(req, res) {
     });
   }
 
+  res.setHeader("Retry-After", result.retryAfter);
+  
   return res.status(429).json({
     allowed: false,
     error: "RATE_LIMIT_EXCEEDED",

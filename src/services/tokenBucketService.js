@@ -18,24 +18,33 @@ function refillBucket() {
 }
 
 function checkRateLimit() {
-  refillBucket();
-
-  if (bucket.tokens >= 1) {
-    bucket.tokens -= 1;
-
+    refillBucket();
+  
+    if (bucket.tokens >= 1) {
+      bucket.tokens -= 1;
+  
+      return {
+        allowed: true,
+        tokensLeft: bucket.tokens,
+        capacity: bucket.capacity,
+        retryAfter: 0
+      };
+    }
+  
+    //no. of missing token
+    const tokensNeeded = 1 - bucket.tokens;
+  
+    // Seconds until one token becomes available
+    const retryAfter = Math.ceil(tokensNeeded / bucket.refillRate);
+  
     return {
-      allowed: true,
+      allowed: false,
       tokensLeft: bucket.tokens,
-      capacity: bucket.capacity
+      capacity: bucket.capacity,
+      retryAfter
     };
   }
 
-  return {
-    allowed: false,
-    tokensLeft: bucket.tokens,
-    capacity: bucket.capacity
-  };
-}
 function getBucketStatus() {
     refillBucket();
   
